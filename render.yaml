@@ -1,0 +1,46 @@
+# Render Blueprint — جسر مركز اتصال وجدي (تجربة مجانية)
+# لا أسرار في هذا الملف: كل قيمة حساسة sync: false وتُدخل في لوحة Render فقط.
+services:
+  - type: web
+    name: wagdi-call-center-bridge
+    runtime: python
+    plan: free
+    # بلا مكتبات خارجية؛ البناء فحص ترجمة فقط
+    buildCommand: python3 -m py_compile server.py audio.py wsproto.py
+    # Render يضبط PORT تلقائياً والخادم يقرأه من البيئة
+    startCommand: python3 server.py
+    healthCheckPath: /health
+    envVars:
+      # أسرار — تُدخل يدوياً في Render Dashboard > Environment، لا هنا
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false
+      # رابط الخدمة بعد أول نشر، مثل https://wagdi-call-center-bridge.onrender.com
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: HUMAN_TRANSFER_NUMBER
+        sync: false
+      # إعدادات غير سرية للتجربة الأولى بحدود صغيرة
+      - key: GEMINI_LIVE_MODEL
+        value: gemini-2.5-flash-native-audio-preview-12-2025
+      - key: COMPANY_NAME
+        value: وجدي AI
+      - key: AGENT_NAME
+        value: نيل
+      - key: RECORDING_ENABLED
+        value: "0"
+      - key: MAX_CALL_SECONDS
+        value: "300"
+      - key: MAX_DAILY_CALL_MINUTES
+        value: "30"
+      - key: RAMADAN
+        value: "0"
+      - key: MOCK_GEMINI
+        value: "0"
