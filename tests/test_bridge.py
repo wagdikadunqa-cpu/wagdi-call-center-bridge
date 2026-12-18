@@ -5,6 +5,7 @@ import hashlib
 import hmac
 import json
 import math
+import os
 import struct
 import sys
 from datetime import datetime
@@ -19,6 +20,19 @@ from server import (Config, CallState, apply_tool, consent_twiml, create_outboun
 from wsproto import OP_TEXT, WebSocket, accept_key, encode_frame
 
 CFG = Config(public_base="https://example.test", human_number="+966500000001")
+
+
+def test_public_base_falls_back_to_render_url():
+    old = {k: os.environ.get(k) for k in ("PUBLIC_BASE_URL", "RENDER_EXTERNAL_URL")}
+    try:
+        os.environ.pop("PUBLIC_BASE_URL", None)
+        os.environ["RENDER_EXTERNAL_URL"] = "https://wagdi-call-center-bridge-5g9u.onrender.com/"
+        assert Config.from_env().public_base == "https://wagdi-call-center-bridge-5g9u.onrender.com"
+        os.environ["PUBLIC_BASE_URL"] = "https://calls.example.test/"
+        assert Config.from_env().public_base == "https://calls.example.test"
+    finally:
+        for k, v in old.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
 
 
 def test_mulaw_roundtrip_and_rates():

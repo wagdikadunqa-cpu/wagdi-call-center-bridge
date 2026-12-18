@@ -68,7 +68,9 @@ class Config:
             twilio_token=e("TWILIO_AUTH_TOKEN", ""),
             twilio_from=e("TWILIO_FROM_NUMBER", ""),
             admin_token=e("ADMIN_TOKEN", ""),
-            public_base=e("PUBLIC_BASE_URL", "").rstrip("/"),
+            # PUBLIC_BASE_URL overrides; on Render the platform injects
+            # RENDER_EXTERNAL_URL, so no manual copy step is needed there.
+            public_base=(e("PUBLIC_BASE_URL", "") or e("RENDER_EXTERNAL_URL", "")).rstrip("/"),
             company=e("COMPANY_NAME", cls.company),
             agent_name=e("AGENT_NAME", cls.agent_name),
             human_number=e("HUMAN_TRANSFER_NUMBER", ""),
